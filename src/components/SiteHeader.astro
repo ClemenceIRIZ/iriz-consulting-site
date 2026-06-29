@@ -1,0 +1,170 @@
+---
+// En-tête sur fond bleu-marine (#0d222d), avec le vrai logo IRIZ
+// (version blanche, faite pour fond sombre). Menu mobile en CSS pur
+// (checkbox cachée), zéro dépendance JS.
+interface Props {
+  lang?: 'fr' | 'en' | 'es';
+}
+const { lang = 'fr' } = Astro.props;
+
+const nav = {
+  fr: [
+    { href: '/services/', label: 'Services Pega' },
+    { href: '/formations-pega/', label: 'Formations' },
+    { href: '/glossaire-pega/', label: 'Glossaire & FAQ' },
+    { href: '/recrutement/', label: 'Carrières' },
+    { href: '/a-propos/', label: 'À propos' },
+    { href: '/actualites/', label: 'Actualités' },
+  ],
+  en: [
+    { href: '/en/services/', label: 'Pega Services' },
+    { href: '/en/training/', label: 'Training' },
+    { href: '/en/glossary/', label: 'Glossary & FAQ' },
+    { href: '/en/careers/', label: 'Careers' },
+    { href: '/en/about/', label: 'About' },
+    { href: '/en/news/', label: 'News' },
+  ],
+  es: [
+    { href: '/es/servicios/', label: 'Servicios Pega' },
+    { href: '/es/formaciones/', label: 'Formaciones' },
+  ],
+};
+
+const contactHref = lang === 'fr' ? '/contact/' : `/${lang}/contact/`;
+const contactLabel = lang === 'fr' ? 'Nous contacter' : lang === 'en' ? 'Contact us' : 'Contacto';
+const items = nav[lang];
+---
+
+<header class="site-header surface-ink">
+  <div class="container bar">
+    <a href={lang === 'fr' ? '/' : `/${lang}/`} class="logo" aria-label="IRIZ Consulting — Accueil">
+      <img src="/logo-blanc.svg" alt="IRIZ Consulting" width="140" height="27" />
+    </a>
+
+    <input type="checkbox" id="nav-toggle" class="nav-toggle-input" />
+    <label for="nav-toggle" class="nav-toggle" aria-label="Ouvrir le menu">
+      <span></span><span></span><span></span>
+    </label>
+
+    <nav class="main-nav" aria-label="Navigation principale">
+      <ul>
+        {items.map((item) => (
+          <li><a href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+      <div class="nav-actions">
+        <div class="lang-switch" aria-label="Changer de langue">
+          <a href="/" class:list={[{ active: lang === 'fr' }]}>FR</a>
+          <a href="/en/" class:list={[{ active: lang === 'en' }]}>EN</a>
+          <a href="/es/" class:list={[{ active: lang === 'es' }]}>ES</a>
+        </div>
+        <a href={contactHref} class="btn-cta">{contactLabel}</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: var(--border-w) solid var(--color-ink-500);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 80px;
+  }
+  .logo { display: flex; align-items: center; }
+  .logo img { height: 26px; width: auto; }
+
+  .main-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+  }
+  .main-nav ul {
+    display: flex;
+    gap: var(--space-6);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .main-nav ul a {
+    color: var(--color-text-on-dark);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .main-nav ul a:hover { color: var(--color-coral); }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+  .lang-switch {
+    display: flex;
+    gap: var(--space-2);
+    font-size: var(--fs-2xs);
+    font-weight: 700;
+    color: var(--color-text-on-dark-muted);
+  }
+  .lang-switch a { color: inherit; padding: 2px 4px; }
+  .lang-switch a.active { color: var(--color-coral); }
+
+  .btn-cta {
+    background: var(--color-coral);
+    color: var(--color-ink);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-sm);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    transition: background var(--duration-fast) var(--ease-out);
+  }
+  .btn-cta:hover { background: #ffffff; color: var(--color-ink); }
+
+  .nav-toggle-input { display: none; }
+  .nav-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    padding: var(--space-2);
+  }
+  .nav-toggle span {
+    width: 22px;
+    height: 2px;
+    background: var(--color-text-on-dark);
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  /* --- Responsive : menu plein écran sous 880px --- */
+  @media (max-width: 880px) {
+    .nav-toggle { display: flex; }
+    .main-nav {
+      position: fixed;
+      inset: 80px 0 0 0;
+      background: var(--color-ink);
+      flex-direction: column;
+      align-items: flex-start;
+      padding: var(--space-8) var(--space-6);
+      gap: var(--space-8);
+      transform: translateX(100%);
+      transition: transform var(--duration-base) var(--ease-out);
+      overflow-y: auto;
+    }
+    .main-nav ul {
+      flex-direction: column;
+      gap: var(--space-4);
+    }
+    .main-nav ul a { font-size: var(--fs-lg); }
+    .nav-actions { flex-direction: column; align-items: flex-start; gap: var(--space-4); }
+
+    .nav-toggle-input:checked ~ .main-nav { transform: translateX(0); }
+    .nav-toggle-input:checked ~ .nav-toggle span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .nav-toggle-input:checked ~ .nav-toggle span:nth-child(2) { opacity: 0; }
+    .nav-toggle-input:checked ~ .nav-toggle span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+  }
+</style>
